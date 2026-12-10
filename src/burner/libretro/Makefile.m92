@@ -1,0 +1,38 @@
+# Makefile.m92 —— Irem M92 子集（给 FBNeo 的 src/burner/libretro/ 用）
+#
+# 用法：make SUBSET=m92   → TARGET_NAME = fbneo_m92（见 Makefile:63-68）
+#
+# 依赖是怎么查出来的（别删注释，下一个改的人要靠它）：
+#   · d_m92.cpp 的 #include：tiles_generic.h / burn_ym2151.h / nec_intf.h / msm6295.h /
+#     irem_cpu.h / iremga20.h  —— 所以下面这六样一个都不能少；
+#   · NEC V33/V35 是**主 CPU 和声音 CPU 共用**的核（`nec.cpp` + `v25.cpp`，
+#     指令表在 `necinstr.c` / `v25instr.c` 两个 **C** 文件里 ⇒ 必须进 SOURCES_C，不能进 CXX）；
+#   · M92 的音源 = YM2151 + OKIM6295 + Irem GA20（`iremga20.cpp`）；
+#   · EEPROM（部分游戏存设置）在 `devices/eeprom.cpp`。
+#
+# ⚠️ 与 cps12 的差别：这里**没有** m68k（M92 的 V33 是 NEC 核，不是 68k），
+#    也**没有** z80（那是 pre68k 那些老机板才要的）。少写一个多写一个都会在链接期炸，
+#    而编译期全绿 —— 这是本项目最容易误判的地方。
+
+SOURCES_C += $(FBNEO_BURN_SND_DIR)/fm.c \
+	$(FBNEO_BURN_SND_DIR)/ym2151.c \
+	$(FBNEO_BURN_SND_DIR)/ymdeltat.c \
+	$(NEC_CPU_DIR)/necinstr.c \
+	$(NEC_CPU_DIR)/v25instr.c
+
+SOURCES_CXX += $(FBNEO_CPU_DIR)/nec_intf.cpp \
+	$(NEC_CPU_DIR)/nec.cpp \
+	$(NEC_CPU_DIR)/v25.cpp \
+	$(FBNEO_BURN_SND_DIR)/burn_ym2151.cpp \
+	$(FBNEO_BURN_SND_DIR)/msm6295.cpp \
+	$(FBNEO_BURN_SND_DIR)/iremga20.cpp \
+	$(FBNEO_BURN_DEVICES_DIR)/eeprom.cpp \
+	$(FBNEO_BURN_DEVICES_DIR)/joyprocess.cpp \
+	$(FBNEO_BURN_DIR)/tiles_generic.cpp \
+	$(IREM_DIR)/d_m92.cpp \
+	$(IREM_DIR)/irem_cpu.cpp
+
+# NO_NEOGEO / NO_PGM2：把不属于本子集的机板代码挡在编译外（cps12 也这么写）
+# NO_CONSOLES_COMPUTERS：不编家用机/电脑那些驱动
+CFLAGS += -DSUBSET=\"$(SUBSET)\" -DNO_NEOGEO -DNO_CONSOLES_COMPUTERS -DNO_PGM2
+CXXFLAGS += -DSUBSET=\"$(SUBSET)\" -DNO_NEOGEO -DNO_CONSOLES_COMPUTERS -DNO_PGM2
