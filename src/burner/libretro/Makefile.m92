@@ -14,11 +14,12 @@
 #    也**没有** z80（那是 pre68k 那些老机板才要的）。少写一个多写一个都会在链接期炸，
 #    而编译期全绿 —— 这是本项目最容易误判的地方。
 
+# ⚠️ `necinstr.c` / `v25instr.c` **不能**放进来：它们是"指令表"，由 `nec.cpp` / `v25.cpp`
+#    `#include` 进去的（里面没有自己的 include，单独编译就是一堆 `unknown type name 'nec_state_t'`
+#    —— 2026-12-10 第一次构建就炸在这里，日志第 360 行）。
 SOURCES_C += $(FBNEO_BURN_SND_DIR)/fm.c \
 	$(FBNEO_BURN_SND_DIR)/ym2151.c \
-	$(FBNEO_BURN_SND_DIR)/ymdeltat.c \
-	$(NEC_CPU_DIR)/necinstr.c \
-	$(NEC_CPU_DIR)/v25instr.c
+	$(FBNEO_BURN_SND_DIR)/ymdeltat.c
 
 SOURCES_CXX += $(FBNEO_CPU_DIR)/nec_intf.cpp \
 	$(NEC_CPU_DIR)/nec.cpp \
