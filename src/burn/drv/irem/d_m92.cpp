@@ -3648,8 +3648,13 @@ static struct BurnRomInfo leaguemnRomDesc[] = {
 	{ "a1_-h1-.ic33",		0x040000, 0x3ce2aab5, 1 | BRF_PRG | BRF_ESS }, //  2
 	{ "a1_-l1-.ic32",		0x040000, 0x116d9bcc, 1 | BRF_PRG | BRF_ESS }, //  3
 
-	{ "a1_-sh0-a.ic14",		0x010000, 0xc4aef83a, 2 | BRF_PRG | BRF_ESS }, //  4 V30 Code
-	{ "a1_-sl0-a.ic17",		0x010000, 0xe9ecbed2, 2 | BRF_PRG | BRF_ESS }, //  5
+	/* ★ 2026-12-11: 这两颗 V30 声音 ROM 的 CRC 改成**世界版**的。
+	 *   原因: 玩家手里的 leaguemn.zip 是"日本版程序 + 世界版声音"的混搭盘
+	 *   (程序 ROM 与日本版一致, 声音 ROM 与世界版 nbbatman 一致) ⇒ 按原表两颗都报
+	 *   "ROM at index 4/5 ... is required", 整个盘加载失败。
+	 *   ⚠️ 代价: **标准日本版 leaguemn** 从此不认(它会缺这两颗)。本项目只服务混搭盘。 */
+	{ "a1_-sh0-a.ic14",		0x010000, 0xb7fae3e6, 2 | BRF_PRG | BRF_ESS }, //  4 V30 Code (World)
+	{ "a1_-sl0-a.ic17",		0x010000, 0xb26d54fc, 2 | BRF_PRG | BRF_ESS }, //  5 (World)
 
 	{ "lh534k0c.ic9",		0x080000, 0x314a0c6d, 3 | BRF_GRA },           //  6 Background Tiles
 	{ "lh534k0e.ic10",		0x080000, 0xdc31675b, 3 | BRF_GRA },           //  7
