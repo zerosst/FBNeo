@@ -3036,7 +3036,8 @@ char* GameDecoration(UINT32 nBurnDrv)
  * "手动跑一帧"。联机侧: toggleMainLoop(0) 停自跑 → 写输入 → ejs_step_frames(1) → 交还。
  * ============================================================================ */
 #ifdef __EMSCRIPTEN__
-#include <emscripten.h>
+/* ⚠️ 不要再 #include <emscripten.h> —— 本文件已经间接包含过，重复包含会
+ *    `typedef redefinition`（2026-12-11 实测：libretro.cpp 编译直接失败）。 */
 #ifdef __cplusplus
 extern "C" {
 #endif
