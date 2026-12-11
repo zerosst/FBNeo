@@ -3042,7 +3042,7 @@ char* GameDecoration(UINT32 nBurnDrv)
 extern "C" {
 #endif
 void emscripten_mainloop(void);                       /* RetroArch 前端的每帧回调(非 static) */
-EMSCRIPTEN_KEEPALIVE void ejs_step_frames(int n) {    /* 联机: 只走 n 帧 */
+__attribute__((used)) void ejs_step_frames(int n) {    /* 联机: 只走 n 帧 */
    int i;
    for (i = 0; i < n; i++) emscripten_mainloop();
 }
