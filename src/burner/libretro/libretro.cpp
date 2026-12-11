@@ -3021,3 +3021,31 @@ char* GameDecoration(UINT32 nBurnDrv)
 }
 
 #undef TYPES_MAX
+
+/* ============================================================================
+ * ★ P5 联机(帧同步)单步入口 —— 与 EmulatorJS/fbalpha2012_cps1 里那份**同源同签名**。
+ *
+ * 为什么必须在这里补: 链接用的 Makefile.emulatorjs 的 EXPORTED_FUNCTIONS 里有
+ * `_ejs_step_frames`, 而本 fork 的 libretro.cpp 没有实现它 ⇒ emcc 报
+ *   `undefined exported symbol: "_ejs_step_frames" [-Wundefined] [-Werror]`
+ * 直接失败, 连 .js 胶水都不生成 (2026-12-10 实测)。
+ *
+ * 原理: RetroArch 的 emscripten 前端 (frontend/drivers/platform_emulatorjs.c) 里
+ * `emscripten_set_main_loop(emscripten_mainloop, 0, 0)`, 而 `emscripten_mainloop` 只是被
+ * **声明**、函数体在 RetroArch 自己的源文件里 ⇒ 它是普通 C 符号, 这里声明 + 包一层就能
+ * "手动跑一帧"。联机侧: toggleMainLoop(0) 停自跑 → 写输入 → ejs_step_frames(1) → 交还。
+ * ============================================================================ */
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+void emscripten_mainloop(void);                       /* RetroArch 前端的每帧回调(非 static) */
+EMSCRIPTEN_KEEPALIVE void ejs_step_frames(int n) {    /* 联机: 只走 n 帧 */
+   int i;
+   for (i = 0; i < n; i++) emscripten_mainloop();
+}
+#ifdef __cplusplus
+}
+#endif
+#endif
