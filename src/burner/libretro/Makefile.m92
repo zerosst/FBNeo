@@ -10,6 +10,13 @@
 #   · M92 的音源 = YM2151 + OKIM6295 + Irem GA20（`iremga20.cpp`）；
 #   · EEPROM（部分游戏存设置）在 `devices/eeprom.cpp`。
 #
+# ⚠️ 2026-12-12 实测缺的三个（链接只剩 warning，因为 ERROR_ON_UNDEFINED_SYMBOLS=0；
+#    不补就是"构建绿勾、一进游戏黑屏/崩"）：
+#      · tilemap_generic.cpp → GenericTilemapExit（M92 用的是新版 tilemap，不是老的 tiles_generic）
+#      · burn_bitmap.cpp     → BurnBitmapAllocate/Exit/GetBitmap/GetPriomap
+#      · devices/pic8259.cpp → pic8259_init/scani/write/read/reset（V33 的中断控制器）
+#    ⚠️ 这三样是**核心侧**真缺；`video_thread_*` / `sthread_*` / `scond_*` 是 RetroArch 的线程模块，
+#       HAVE_THREADS=0 时正常缺席，**不用**补。
 # ⚠️ 与 cps12 的差别：这里**没有** m68k（M92 的 V33 是 NEC 核，不是 68k），
 #    也**没有** z80（那是 pre68k 那些老机板才要的）。少写一个多写一个都会在链接期炸，
 #    而编译期全绿 —— 这是本项目最容易误判的地方。
@@ -30,6 +37,9 @@ SOURCES_CXX += $(FBNEO_CPU_DIR)/nec_intf.cpp \
 	$(FBNEO_BURN_DEVICES_DIR)/eeprom.cpp \
 	$(FBNEO_BURN_DEVICES_DIR)/joyprocess.cpp \
 	$(FBNEO_BURN_DIR)/tiles_generic.cpp \
+	$(FBNEO_BURN_DIR)/tilemap_generic.cpp \
+	$(FBNEO_BURN_DIR)/burn_bitmap.cpp \
+	$(FBNEO_BURN_DEVICES_DIR)/pic8259.cpp \
 	$(IREM_DIR)/d_m92.cpp \
 	$(IREM_DIR)/irem_cpu.cpp
 
